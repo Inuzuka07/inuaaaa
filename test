@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モンスタータップゲーム</title>
+
+<style>
+
+body{
+margin:0;
+font-family:sans-serif;
+background:#111;
+color:white;
+display:flex;
+justify-content:center;
+}
+
+.app{
+width:360px;
+height:100vh;
+background:linear-gradient(#0f2027,#203a43,#2c5364);
+text-align:center;
+position:relative;
+overflow:hidden;
+}
+
+h1{
+margin:10px;
+}
+
+.ui{
+display:flex;
+justify-content:space-around;
+font-size:18px;
+margin-bottom:10px;
+}
+
+#game{
+position:relative;
+width:100%;
+height:80%;
+}
+
+.enemy{
+position:absolute;
+font-size:40px;
+cursor:pointer;
+}
+
+button{
+padding:12px 30px;
+font-size:18px;
+border:none;
+border-radius:10px;
+background:gold;
+}
+
+#message{
+font-size:24px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>👾 モンスタータップ</h1>
+
+<div class="ui">
+<div>スコア: <span id="score">0</span></div>
+<div>時間: <span id="time">30</span></div>
+</div>
+
+<div id="game"></div>
+
+<button onclick="startGame()">スタート</button>
+
+<div id="message"></div>
+
+</div>
+
+<script>
+
+let score=0
+let time=30
+let gameLoop
+let timer
+
+const monsters=["👾","👻","👹","🐸"]
+const bomb="💣"
+
+function startGame(){
+
+score=0
+time=30
+
+document.getElementById("score").textContent=score
+document.getElementById("time").textContent=time
+document.getElementById("message").textContent=""
+
+gameLoop=setInterval(spawnEnemy,800)
+
+timer=setInterval(()=>{
+
+time--
+document.getElementById("time").textContent=time
+
+if(time<=0){
+endGame()
+}
+
+},1000)
+
+}
+
+function spawnEnemy(){
+
+const game=document.getElementById("game")
+
+const enemy=document.createElement("div")
+enemy.className="enemy"
+
+let isBomb=Math.random()<0.2
+
+enemy.textContent=isBomb?bomb:monsters[Math.floor(Math.random()*monsters.length)]
+
+enemy.style.left=Math.random()*300+"px"
+enemy.style.top=Math.random()*400+"px"
+
+enemy.onclick=()=>{
+
+if(isBomb){
+
+endGame()
+
+}else{
+
+score++
+document.getElementById("score").textContent=score
+enemy.remove()
+
+}
+
+}
+
+game.appendChild(enemy)
+
+setTimeout(()=>{
+
+enemy.remove()
+
+},1500)
+
+}
+
+function endGame(){
+
+clearInterval(gameLoop)
+clearInterval(timer)
+
+document.getElementById("message").textContent=
+"ゲーム終了！ スコア："+score
+
+}
+
+</script>
+
+</body>
+</html>
